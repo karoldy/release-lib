@@ -1,0 +1,56 @@
+{
+  "name": "release-lib",
+  "version": "1.0.0",
+  "description": "Interactive CLI tool for automating release workflows — version bumping, changelog generation, git branching and tagging",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "release-lib": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node16 --format=esm --minify --outfile=dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src/",
+    "format": "prettier --write 'src/**/*.ts'",
+    "format:check": "prettier --check 'src/**/*.ts'",
+    "prepublishOnly": "pnpm build"
+  },
+  "keywords": [
+    "release",
+    "version",
+    "changelog",
+    "git",
+    "tag",
+    "conventional-commits",
+    "cli"
+  ],
+  "author": "Turbo <karol25802@outlook.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/turbo/release-lib"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "dependencies": {
+    "simple-git": "^3.27.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^9.0.0",
+    "prettier": "^3.4.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.66.0",
+    "vitest": "^3.0.0"
+  }
+}
