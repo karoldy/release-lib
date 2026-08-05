@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "app-a": "/path/Projects/app-a",
+    "app-b": "/path/Projects/app-b"
+  }
+}

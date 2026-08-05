@@ -1,10 +1,9 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-const ROOT = join(import.meta.dirname, '..', '..', '..');
+import { getProjectRoot } from './config.js';
 
 export function getCurrentVersion(): string {
-  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'));
+  const pkg = JSON.parse(readFileSync(join(getProjectRoot(), 'package.json'), 'utf-8'));
   return pkg.version;
 }
 
@@ -24,15 +23,15 @@ export function updateAllPackageVersions(newVersion: string): string[] {
   const updated: string[] = [];
 
   // root package.json
-  const rootPkgPath = join(ROOT, 'package.json');
+  const rootPkgPath = join(getProjectRoot(), 'package.json');
   const rootPkg = JSON.parse(readFileSync(rootPkgPath, 'utf-8'));
   rootPkg.version = newVersion;
   writeFileSync(rootPkgPath, JSON.stringify(rootPkg, null, 2) + '\n');
   updated.push(rootPkgPath);
 
   // all workspace package.json files
-  const pkgPaths = collectPkgPaths(join(ROOT, 'packages'));
-  pkgPaths.push(...collectPkgPaths(join(ROOT, 'apps')));
+  const pkgPaths = collectPkgPaths(join(getProjectRoot(), 'packages'));
+  pkgPaths.push(...collectPkgPaths(join(getProjectRoot(), 'apps')));
 
   for (const pkgPath of pkgPaths) {
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));

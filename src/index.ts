@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createInterface } from 'node:readline';
+import { setProjectRoot, getProjectList, resolveProjectPath } from './config.js';
 import { getCurrentVersion, getNextVersions, updateAllPackageVersions } from './version.js';
 import {
   getLatestTag,
@@ -10,18 +11,75 @@ import {
 } from './git.js';
 import { previewChangelog, writeChangelog } from './changelog.js';
 
+// ---- CLI arg parsing ----
+
+function parseArgs(): { project?: string } {
+  const args = process.argv.slice(2);
+  const result: { project?: string } = {};
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--project' || args[i] === '-p') {
+      result.project = args[++i];
+    }
+  }
+  return result;
+}
+
+// ---- interactive project selection ----
+
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 
 function ask(question: string): Promise<string> {
   return new Promise((resolve) => rl.question(question, resolve));
 }
 
+async function resolveTarget(cliArg: string | undefined): Promise<string> {
+  // 1) --project flag was passed
+  if (cliArg) {
+    const resolved = resolveProjectPath(cliArg);
+    console.log(`📁 目标项目：${resolved}\n`);
+    return resolved;
+  }
+
+  // 2) check config for registered projects
+  const list = getProjectList();
+  if (list.length > 0) {
+    console.log('\n📁 已注册的项目：\n');
+    list.forEach((p, i) => console.log(`  [${i + 1}] ${p.name}  →  ${p.path}`));
+    console.log(`  [c] 使用当前目录\n`);
+
+    const choice = await ask('> ');
+    if (choice.trim().toLowerCase() === 'c') {
+      return process.cwd();
+    }
+
+    const idx = parseInt(choice.trim(), 10);
+    if (idx >= 1 && idx <= list.length) {
+      const resolved = resolveProjectPath(list[idx - 1]!.name);
+      console.log(`\n📁 目标项目：${resolved}\n`);
+      return resolved;
+    }
+
+    console.log('❌ 无效选择，使用当前目录\n');
+    return process.cwd();
+  }
+
+  // 3) no config, no flag — use cwd
+  return process.cwd();
+}
+
+// ---- main ----
+
 async function main() {
+  // 0. Resolve target project
+  const { project: cliProject } = parseArgs();
+  const targetPath = await resolveTarget(cliProject);
+  setProjectRoot(targetPath);
+
   // 1. Read current version
   const current = getCurrentVersion();
   const next = getNextVersions(current);
 
-  console.log(`\n📦 当前版本：${current}\n`);
+  console.log(`📦 当前版本：${current}\n`);
   console.log('请选择版本号变更：');
   console.log(`  [1] major  ${current} → ${next.major}  不兼容的 API 变更`);
   console.log(`  [2] minor  ${current} → ${next.minor}  向后兼容的新功能`);

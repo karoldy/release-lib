@@ -1,8 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { LogResult } from 'simple-git';
-
-const ROOT = join(import.meta.dirname, '..', '..', '..');
+import { getProjectRoot } from './config.js';
 
 interface ParsedCommit {
   type: string;
@@ -55,7 +54,7 @@ export function previewChangelog(version: string, commits: LogResult['all']) {
 }
 
 export function writeChangelog(version: string, commits: LogResult['all']) {
-  const changelogPath = join(ROOT, 'CHANGELOG.md');
+  const changelogPath = join(getProjectRoot(), 'CHANGELOG.md');
   const entry = generateMarkdown(version, commits);
 
   let existing = '';
